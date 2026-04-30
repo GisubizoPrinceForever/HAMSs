@@ -1,35 +1,21 @@
-const express = require("express");
-const mysql = require("mysql2");
-const cors = require("cors");
+import express from "express";
+import cors from "cors";
+import bodyParser from "body-parser";
 
 const app = express();
+app.use (cors());
+app.use (bodyParser.json());
 
-// Middleware
-app.use(cors());
-app.use(express.json());
+app.post('/school',(req,res)=>{
+    const {name,email,password} = req.body;
 
-// Database connection
-const db = mysql.createConnection({
-  host: "localhost",
-  user: "root",
-  password: "",
-  database: "hospital"
-});
+    const sql = "INSERT INTO school(name,email,password) VALUE(?,?,?)";
+    db.query(sql,[name,email,password],(err,result)=>{
+        if(err) return res.json(err);
+        res.json(result);
+    })
+})
 
-db.connect((err) => {
-  if (err) {
-    console.log("Database connection failed");
-  } else {
-    console.log("Connected to MySQL");
-  }
-});
-
-// TEST ROUTE
-app.get("/", (req, res) => {
-  res.send("Backend is working!");
-});
-
-// START SERVER
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
+app.listen(5000,()=>{
+    console.log('server is running on port 5000');
 });
